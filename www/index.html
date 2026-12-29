@@ -1,11 +1,294 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TEDI X ULTIMATE V4</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:15px;min-height:100vh;
+ font-family:Arial;color:white;background:#050914;
+}
+.screen{
+ min-height:95vh;display:flex;
+ align-items:center;justify-content:center;
+}
+#login{
+ background:linear-gradient(#0008,#0009),
+ url("login.jpg") center/cover fixed;
+}
+#dashboard{
+ display:none;
+ background:linear-gradient(#18000099,#000b),
+ url("dashboard.jpg") center/cover fixed;
+}
+.panel{
+ width:100%;max-width:460px;padding:22px;
+ background:#071326e8;backdrop-filter:blur(9px);
+ border:1px solid #168cff;border-radius:18px;
+ box-shadow:0 0 25px #168cff55;
+}
+h2{text-align:center;color:#54baff}
+.sub{text-align:center;color:#a8c5df;font-size:12px}
+input,select,button{
+ width:100%;padding:13px;margin:7px 0;
+ border-radius:9px;border:1px solid #34516f;
+}
+input,select{background:#10243e;color:white}
+button{
+ background:#168cff;color:white;
+ font-weight:bold;cursor:pointer;
+}
+button:active{transform:scale(.98)}
+.red{background:#c72d48}
+.green{background:#087c68}
+.hidden{display:none}
+.card{
+ background:#102541;padding:13px;
+ border-radius:10px;margin:9px 0;
+}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats strong{font-size:23px;color:#54baff}
+.log{
+ background:#030a16;padding:12px;
+ height:130px;overflow:auto;
+ color:#68caff;font-size:12px;
+ border-radius:8px;line-height:1.7;
+}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+hr{border-color:#284263}
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+
+<!-- LOGIN ANIME HITAM -->
+<section class="screen" id="login">
+<div class="panel">
+<h2>TEDI X ULTIMATE</h2>
+<p class="sub">ADMIN LOGIN V4</p>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">LOGIN ADMIN</button>
+<p id="error" style="color:#ff7188"></p>
+</div>
+</section>
+
+<!-- DASHBOARD ANIME MERAH -->
+<section class="screen" id="dashboard">
+<div class="panel">
+
+<h2>🔥 TEDI X PANEL V4</h2>
+<p class="sub">ULTIMATE DASHBOARD</p>
+
+<div class="card">
+Admin: Tedi<br>
+Status: <span style="color:#00e5a0">ONLINE</span>
+<p id="clock"></p>
+<p id="date"></p>
+</div>
+
+<div class="stats">
+<div class="card">
+<strong id="total">0</strong>
+<p>Total aktivitas</p>
+</div>
+<div class="card">
+<strong id="done">0</strong>
+<p>Simulasi selesai</p>
+</div>
+<div class="card">
+<strong id="valid">0</strong>
+<p>Format valid</p>
+</div>
+<div class="card">
+<strong id="invalid">0</strong>
+<p>Format salah</p>
+</div>
+</div>
+
+<hr>
+<h3>📱 Nomor WhatsApp</h3>
+<input id="number" placeholder="Masukkan nomor">
+
+<div class="row">
+<button onclick="generate()">GENERATE DUMMY</button>
+<button onclick="check()">CEK NOMOR</button>
+</div>
+
+<h3>⚙️ Aktivitas</h3>
+<select id="activity">
+<option>Validasi nomor</option>
+<option>Simulasi koneksi</option>
+<option>Simulasi pesan offline</option>
+<option>Pemeriksaan input</option>
+</select>
+
+<button onclick="start()">▶ MULAI SIMULASI</button>
+
+<div class="card">
+<div id="status">Status: Menunggu</div>
+<div id="progress"></div>
+</div>
+
+<hr>
+<h3>🎨 Tema Panel</h3>
+<select id="theme" onchange="changeTheme()">
+<option value="#168cff">Biru Neon</option>
+<option value="#a855f7">Ungu Neon</option>
+<option value="#ef4444">Merah Neon</option>
+</select>
+
+<button onclick="fullscreen()">⛶ FULLSCREEN</button>
+<button onclick="exportLog()">DOWNLOAD RIWAYAT</button>
+<button class="red" onclick="reset()">RESET DATA</button>
+
+<h3>📋 Riwayat Aktivitas</h3>
+<div class="log" id="history">
+Belum ada aktivitas.
+</div>
+
+<button class="green" onclick="logout()">LOGOUT ADMIN</button>
+
+<p class="sub">TEDI X ULTIMATE V4</p>
+</div>
+</section>
+
+<script>
+let total=0,done=0,valid=0,invalid=0;
+let logs=[];
+
+function login(){
+ let u=document.getElementById("username").value;
+ let p=document.getElementById("password").value;
+
+ if(u==="Tedi" && p==="ted123"){
+  document.getElementById("login").style.display="none";
+  document.getElementById("dashboard").style.display="flex";
+  addLog("Admin login berhasil");
+ }else{
+  document.getElementById("error").innerText=
+  "Username atau password salah!";
+ }
+}
+
+function logout(){location.reload()}
+
+function clock(){
+ let d=new Date();
+ document.getElementById("clock").innerText=
+ "Jam: "+d.toLocaleTimeString("id-ID");
+ document.getElementById("date").innerText=
+ "Tanggal: "+d.toLocaleDateString("id-ID");
+}
+setInterval(clock,1000);
+clock();
+
+function addLog(msg){
+ logs.unshift("["+new Date().toLocaleTimeString()+
+ "] "+msg);
+ document.getElementById("history").textContent=
+ logs.join("\n");
+}
+
+function stats(){
+ document.getElementById("total").innerText=total;
+ document.getElementById("done").innerText=done;
+ document.getElementById("valid").innerText=valid;
+ document.getElementById("invalid").innerText=invalid;
+}
+
+function generate(){
+ let n="62812"+Math.floor(
+ 10000000+Math.random()*90000000);
+ document.getElementById("number").value=n;
+ addLog("Nomor dummy dibuat");
+}
+
+function check(){
+ let n=document.getElementById("number").value.trim();
+ if(/^\+?[0-9]{8,15}$/.test(n)){
+  valid++;
+  addLog("Format nomor valid");
+  alert("Format nomor valid!");
+ }else{
+  invalid++;
+  addLog("Format nomor salah");
+  alert("Format nomor tidak valid!");
+ }
+ stats();
+}
+
+function start(){
+ let n=document.getElementById("number").value.trim();
+ let a=document.getElementById("activity").value;
+
+ if(!/^\+?[0-9]{8,15}$/.test(n)){
+  invalid++;stats();
+  alert("Masukkan nomor dengan format benar!");
+  return;
+ }
+
+ total++;valid++;stats();
+ document.getElementById("status").innerText=
+ "Status: Memproses...";
+ addLog("Mulai simulasi: "+a);
+
+ let p=0;
+ let timer=setInterval(()=>{
+  p+=20;
+  document.getElementById("progress").innerText=
+  "Loading "+p+"%";
+  if(p>=100){
+   clearInterval(timer);
+   done++;stats();
+   document.getElementById("status").innerText=
+   "Status: Simulasi selesai";
+   addLog("Simulasi selesai: "+a);
+  }
+ },300);
+}
+
+function reset(){
+ if(!confirm("Reset semua aktivitas?"))return;
+ total=done=valid=invalid=0;
+ logs=[];
+ stats();
+ document.getElementById("history").innerText=
+ "Belum ada aktivitas.";
+ document.getElementById("status").innerText=
+ "Status: Menunggu";
+ document.getElementById("progress").innerText="";
+}
+
+function changeTheme(){
+ let c=document.getElementById("theme").value;
+ document.documentElement.style.setProperty("--accent",c);
+ document.querySelectorAll(".panel").forEach(p=>{
+  p.style.borderColor=c;
+ });
+}
+
+function fullscreen(){
+ if(!document.fullscreenElement){
+  document.documentElement.requestFullscreen?.();
+ }else{
+  document.exitFullscreen?.();
+ }
+}
+
+function exportLog(){
+ let blob=new Blob([logs.join("\n")],{
+  type:"text/plain"
+ });
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="tedi-riwayat.txt";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+</script>
 </body>
 </html>

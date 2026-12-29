@@ -1,6 +1,11 @@
 {
-  "appName": "Web App",
-  "packageName": "com.example.webapp",
-  "orientation": "auto",
-  "permissions": ["internet", "network_state"]
+  "appName": "Tedi ultimate v4",
+  "packageName": "com.web2apk.tediultimatev4vngk",
+  "orientation": "portrait",
+  "permissions": [
+    "notification",
+    "vibrate",
+    "wifi_state",
+    "wake_lock"
+  ]
 }
